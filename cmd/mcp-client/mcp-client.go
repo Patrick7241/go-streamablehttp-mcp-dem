@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	mcpClient, err := client.NewStreamableHttpClient("your-mcp-server")
+	mcpClient, err := client.NewStreamableHttpClient("http://localhost:8088/mcp")
 	if err != nil {
 		log.Fatalf("Failed to create MCP client: %v", err)
 	}
@@ -30,7 +30,28 @@ func main() {
 		return
 	}
 
+	callResourceExample(mcpClient)
 	listToolsExample(mcpClient)
+}
+
+func callResourceExample(mcpClient *client.Client) {
+	resp, err := mcpClient.ReadResource(context.Background(), mcp.ReadResourceRequest{
+		Params: mcp.ReadResourceParams{
+			URI:       "docs://readme",
+			Arguments: nil,
+		},
+	})
+	if err != nil {
+		log.Fatalf("Failed to read resource: %v", err)
+	}
+
+	for _, c := range resp.Contents {
+		if blob, ok := c.(mcp.BlobResourceContents); ok {
+			fmt.Println(blob.Blob)
+		} else {
+			fmt.Printf("Received other type of content: %+v\n", c)
+		}
+	}
 }
 
 func listToolsExample(mcpClient *client.Client) {

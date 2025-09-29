@@ -2,6 +2,7 @@ package main
 
 import (
 	"go-streamablehttp-mcp-demo/common/middleware"
+	"go-streamablehttp-mcp-demo/common/resources"
 	"go-streamablehttp-mcp-demo/common/tools"
 	"log"
 	"net/http"
@@ -16,7 +17,12 @@ var startTime = time.Now()
 func main() {
 	s := server.NewMCPServer("go-streamablehttp-mcp-server-demo",
 		"1.0.0",
-		server.WithToolCapabilities(true))
+		server.WithToolCapabilities(true),
+		server.WithResourceCapabilities(true, true),
+	)
+
+	// add mcp resources
+	resources.Add(s)
 
 	// register mcp tools
 	tools.Register(s)
